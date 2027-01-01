@@ -53,8 +53,8 @@ for notice in third_party.glob("*.txt"):
 PY
     PIPX_HOME="$temporary/$artifact-pipx" PIPX_BIN_DIR="$temporary/$artifact-bin" \
         PIPX_MAN_DIR="$temporary/$artifact-man" \
-        "$python_cmd" -m pipx install --python "$python_cmd" \
-        --pip-args="--no-deps --no-index --find-links=$temporary/installer" "$temporary/first/$artifact"
+        "$python_cmd" -m pipx install --backend pip --python "$python_cmd" \
+        --pip-args="--no-index --find-links=$temporary/installer" "$temporary/first/$artifact"
     test "$("$temporary/$artifact-bin/logarchfit" --version)" = "logarchfit $version"
     "$temporary/$artifact-bin/logarchfit" benchmark "$temporary/fixture.log" \
         --profiles gzip:6 --warmups 0 --repeats 1 > /dev/null
