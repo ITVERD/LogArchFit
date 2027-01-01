@@ -6,8 +6,9 @@ channels. The local validation and artifacts are available in the
 [release review](RELEASE_REVIEW.md).
 
 1. Verify the approved Git source revision and distribution hashes. The tag
-   `v0.1.0` must resolve to the same revision whose artifacts were reviewed.
-   Use the version in the Git tag rather than the later evidence-only commit.
+   `v0.1.0` must resolve to the build revision or a reviewed documentation-only
+   descendant with byte-identical Python distributions. The release review
+   lists each built source revision and the tested evidence revision.
 2. On GitHub, restrict release-tag creation and changes to release maintainers.
    Enable private vulnerability reporting and protect the default branch.
    Configure the `pypi` environment so that only release tags may deploy.
