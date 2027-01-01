@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!pyproject.toml
+!requirements-codecs.txt
+!README.md
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md
+!src/
+!src/logarchfit/
+!src/logarchfit/*.py
+!third_party_licenses/
+!third_party_licenses/*.txt

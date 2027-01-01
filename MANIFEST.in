@@ -1,0 +1,8 @@
+include requirements-codecs.txt
+include requirements-dev.txt
+include CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md
+include README.ru.md
+recursive-include tests *.py
+include docs/METHODOLOGY.md docs/METHODOLOGY.ru.md docs/COMPETITORS.md
+include docs/NAMING.md docs/PROVENANCE.md docs/BENCHMARK_RESULTS.md
+include scripts/generate_data.py scripts/benchmark.sh

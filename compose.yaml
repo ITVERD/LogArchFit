@@ -1,0 +1,19 @@
+services:
+  logarchfit:
+    build: .
+    image: logarchfit:0.1.0rc1
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=96m
+    pids_limit: 64
+    mem_limit: 384m
+    volumes:
+      - type: bind
+        source: ${LOGARCHFIT_INPUT:-./workloads}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false

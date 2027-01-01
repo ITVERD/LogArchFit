@@ -1,0 +1,80 @@
+name: LogArchFit checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python: ['3.11', '3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt -e '.[codecs]'
+      - run: python -m ruff check src scripts tests
+      - run: python -m mypy src
+      - run: python -m pytest --cov --cov-report=term-missing --cov-fail-under=90
+      - run: python -m bandit -q -r src
+
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-dev.txt -e '.[codecs]'
+      - name: Audit repository history
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact=100 --log-opts=--all /repo
+      - name: Audit Python dependencies
+        run: |
+          mkdir -p dist/audit
+          python -m pip_audit --no-deps --disable-pip -r requirements-codecs.txt -f cyclonedx-json -o dist/audit/pypi-codecs.cdx.json
+          python -m pip_audit -f json -o dist/audit/pypi-development.json
+      - name: Build, verify and install both Python artifacts
+        run: scripts/package-check.sh
+      - name: Build and verify container
+        run: |
+          docker build --tag logarchfit:0.1.0rc1 .
+          scripts/container-smoke.sh
+      - name: Validate review-only logrotate configurations
+        run: |
+          docker build -t logarchfit-policy-check:local - <<'DOCKER'
+          FROM python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+          RUN apt-get update && apt-get install -y --no-install-recommends logrotate zstd && rm -rf /var/lib/apt/lists/*
+          DOCKER
+          scripts/policy-check.sh
+      - name: Generate and audit container SBOM
+        run: scripts/audit-container.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: logarchfit-review
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
+            dist/container-smoke.json
+            dist/audit/
+          if-no-files-found: warn
+          retention-days: 7
