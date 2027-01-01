@@ -25,7 +25,8 @@ done
 cmp "$temporary/first/$wheel" "$temporary/second/$wheel"
 cmp "$temporary/first/$sdist" "$temporary/second/$sdist"
 "$python_cmd" -m twine check --strict "$temporary/first/$wheel" "$temporary/first/$sdist"
-"$python_cmd" -m pip download --only-binary=:all: --no-deps --dest "$temporary/installer" setuptools==84.2.1
+"$python_cmd" -m pip download --only-binary=:all: --no-deps --dest "$temporary/installer" \
+    setuptools==84.2.1 pip==26.3.1
 awk 'BEGIN { for (i=0;i<1000;i++) print "synthetic package smoke" }' > "$temporary/fixture.log"
 for artifact in "$wheel" "$sdist"; do
     "$python_cmd" -m venv "$temporary/$artifact-venv"
