@@ -1,8 +1,10 @@
-# LogArchFit by ITVERD 0.1.0 release candidate
+# LogArchFit by ITVERD 0.1.0 release
 
 Deliver a tested, standalone MVP on branch `codex/logarchfit-mvp`. Use the
 original [research repository](https://github.com/metropolitStepan/devops-log-compression)
-as read-only background. Package the first candidate as `0.1.0rc1`.
+as read-only background. The first candidate was `0.1.0rc1`. Prepare local
+0.1.0 release artifacts, audit findings, dual-architecture evidence and an
+explicit owner approval record before publication.
 
 1. Check public GitHub, PyPI, npm and Docker Hub catalogs, trademark databases
    and common-use signals. Record queries and blind spots. Keep LogArchFit

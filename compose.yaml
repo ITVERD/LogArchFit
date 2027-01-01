@@ -1,7 +1,7 @@
 services:
   logarchfit:
     build: .
-    image: logarchfit:0.1.0rc1
+    image: logarchfit:0.1.0
     network_mode: none
     read_only: true
     cap_drop: [ALL]

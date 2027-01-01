@@ -8,10 +8,11 @@ a draft logrotate stanza for a selected gzip or Zstandard profile.
 [Русский README](README.ru.md) · [Methodology](docs/METHODOLOGY.md) ·
 [Comparison](docs/COMPETITORS.md) · [Release review](docs/RELEASE_REVIEW.md)
 
-## Local candidate
+## Run locally
 
 Use Python 3.11–3.14 on Linux or macOS with an unprivileged account. From a
-local checkout, install the candidate and optional codecs into a virtual environment.
+0.1.0 checkout, install the CLI with optional codecs in a virtual environment.
+For a guided walkthrough, use the [synthetic demo](docs/DEMO.md).
 
 ```sh
 python3 -m venv .venv
@@ -24,7 +25,7 @@ logarchfit report benchmark.json --format csv > metrics.csv
 logarchfit report benchmark.json --format csv --raw > trials.csv
 ```
 
-With a base install, request gzip explicitly with `--profiles gzip:1 gzip:6 gzip:9`.
+The local wheel also installs with pip or pipx. With a base install, request gzip explicitly with `--profiles gzip:1 gzip:6 gzip:9`.
 A report stores aggregate metrics and trials without the input path, log records
 or sample hash. Use a rotated, stable file and an actual path with no symlink
 components. Volume and timing can still disclose operational details.
@@ -54,7 +55,8 @@ retained), and `4` for no verified profile meeting the constraints.
 
 ## Container
 
-Build and run locally. Compose selects an unprivileged user, read-only mounts
+The Linux amd64 and arm64 image uses a minimal Python runtime. Compose selects
+an unprivileged user, read-only mounts
 and root filesystem, a bounded temporary filesystem, and a disabled network.
 
 ```sh

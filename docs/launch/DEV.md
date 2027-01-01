@@ -7,14 +7,14 @@ too. LogArchFit by ITVERD turns those requirements into a local benchmark and
 then checks which measured profiles fit them.
 
 On an Apple M1 Pro with CPython 3.13.15 we compared eight gzip, Zstandard
-and LZ4 settings. Each profile was measured seven times on 16 MiB samples
+and LZ4 settings in the 0.1.0 verification. Each profile was measured seven times on 16 MiB samples
 taken from synthetic JSONL and text inputs. We tested in memory and with
 timed temp-file reads, writes and fsync. Every measured trial passed a
 SHA-256 round trip.
 
 On JSONL in memory, zstd:9 produced 2,364,655 bytes versus 2,568,996 for
-gzip:6. Zstd:1 produced a slightly larger archive but compressed at 912.4
-MiB/s versus 102.2 MiB/s for zstd:9. On the text sample, zstd:1 produced
+gzip:6. Zstd:1 produced a slightly larger archive but compressed at 883.8
+MiB/s versus 97.8 MiB/s for zstd:9. On the text sample, zstd:1 produced
 the smallest archive of the eight profiles. LZ4:0 led the median restore
 throughput on both samples. [Full local measurements](../BENCHMARK_RESULTS.md)
 

@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose a change to the CLI, formats or measurement workflow
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow and problem
+      description: Describe the decision or task that is difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: Give a command, input and output example using synthetic data where possible.
+    validations:
+      required: true

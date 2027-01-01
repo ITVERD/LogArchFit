@@ -5,12 +5,19 @@ export PIP_NO_CACHE_DIR=1
 export PIP_DISABLE_PIP_VERSION_CHECK=1
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798761600}
 python_cmd=${PYTHON_CMD:-python3}
-mkdir -p dist
+python_cmd=$("$python_cmd" -c 'import sys; print(sys.executable)')
+version=$("$python_cmd" -c 'import runpy; print(runpy.run_path("src/logarchfit/__init__.py")["__version__"])')
+expected_revision=${SOURCE_REVISION:-}
+if [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF_TYPE:-}" = tag ]; then
+    test "$GITHUB_REF_NAME" = "v$version"
+fi
+output=${DIST_DIR:-dist}
+mkdir -p "$output"
 temporary=$(mktemp -d)
 trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 temporary=$(cd "$temporary" && pwd -P)
-wheel=logarchfit-0.1.0rc1-py3-none-any.whl
-sdist=logarchfit-0.1.0rc1.tar.gz
+wheel=logarchfit-$version-py3-none-any.whl
+sdist=logarchfit-$version.tar.gz
 for attempt in first second; do
     "$python_cmd" -m build --no-isolation --outdir "$temporary/$attempt"
     "$python_cmd" scripts/normalize_sdist.py "$temporary/$attempt/$sdist"
@@ -44,6 +51,16 @@ assert {"NOTICE", "THIRD_PARTY_NOTICES.md"} <= license_files.keys()
 for notice in third_party.glob("*.txt"):
     assert license_files[notice.name].read_bytes() == notice.read_bytes()
 PY
-    cp "$temporary/first/$artifact" dist/
+    PIPX_HOME="$temporary/$artifact-pipx" PIPX_BIN_DIR="$temporary/$artifact-bin" \
+        PIPX_MAN_DIR="$temporary/$artifact-man" \
+        "$python_cmd" -m pipx install --python "$python_cmd" \
+        --pip-args="--no-deps --no-index --find-links=$temporary/installer" "$temporary/first/$artifact"
+    test "$("$temporary/$artifact-bin/logarchfit" --version)" = "logarchfit $version"
+    "$temporary/$artifact-bin/logarchfit" benchmark "$temporary/fixture.log" \
+        --profiles gzip:6 --warmups 0 --repeats 1 > /dev/null
 done
-(cd dist && shasum -a 256 "$wheel" "$sdist" > SHA256SUMS)
+cp "$temporary/first/$wheel" "$temporary/first/$sdist" "$output/"
+(cd "$output" && shasum -a 256 "$wheel" "$sdist" > SHA256SUMS)
+if [ -n "$expected_revision" ]; then
+    printf '%s\n' "$expected_revision" > "$output/SOURCE_COMMIT"
+fi

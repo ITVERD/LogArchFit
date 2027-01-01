@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible problem with the CLI, package or image
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: version
+    attributes:
+      label: Environment
+      description: Include LogArchFit version, Python, OS, CPU architecture and installation method.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction with synthetic input
+      description: Share a minimal command and synthetic fixture or generator parameters. Omit real logs, credentials and identifying paths.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed result
+      description: Include the exit code and redacted stderr or numeric metrics where useful.
+    validations:
+      required: true

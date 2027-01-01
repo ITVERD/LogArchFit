@@ -1,4 +1,78 @@
-# Comparative benchmark results
+# Benchmark results
+
+## 0.1.0 release verification
+
+Run on 2027-01-01 UTC on Apple M1 Pro (10 logical CPUs, 16 GiB RAM),
+macOS arm64 (Darwin 25.6.0), CPython 3.13.15. Gzip used zlib 1.2.12.
+The Zstandard C backend used python-zstandard 0.26.0 / Zstandard 1.6.0,
+and LZ4 used python-lz4 4.4.5 / liblz4 1.9.4. Seven measured trials and
+one warmup per profile used seed 2027 in all workload cells.
+
+On the two project-generated 64 MiB-class logs, four cells of 16 MiB per
+sample (each input in memory and file-I/O modes) completed **224 timed
+trials and 32 warmups**. Archive sizes for all eight profiles matched the
+candidate measurements below. Speeds are fresh medians for this release.
+
+| Synthetic input and mode | gzip:6 archive bytes | Smallest tested archive | Its compress MiB/s | gzip:6 compress MiB/s |
+| --- | ---: | --- | ---: | ---: |
+| jsonl, memory | 2,568,996 | zstd:9, 2,364,655 bytes | 97.8 | 108.3 |
+| jsonl, file-io | 2,568,996 | zstd:9, 2,364,655 bytes | 96.8 | 103.8 |
+| log, memory | 4,588,599 | zstd:1, 4,183,446 bytes | 596.5 | 58.6 |
+| log, file-io | 4,588,599 | zstd:1, 4,183,446 bytes | 514.9 | 57.6 |
+
+### Independent public inputs
+
+The full small files were used in memory mode. All 168 timed trials and
+24 warmups passed restoration. These cases are separate from synthetic
+comparisons and cover small real log excerpts and a public software fixture.
+
+| Input | Bytes | gzip:6 | zstd:1 | zstd:3 | zstd:9 | lz4:0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Loghub Apache, server error-log excerpt | 171,239 | 9,989 | 10,304 | 10,806 | 8,678 | 18,963 |
+| Loghub HDFS, system-log excerpt | 287,848 | 55,103 | 50,752 | 54,074 | 48,792 | 92,573 |
+| OpenTelemetry filelog test fixture | 108 | 98 | 93 | 93 | 93 | 106 |
+All numbers in the codec columns are median archive bytes. Source snapshots
+and SHA-256 values:
+
+- [Loghub Apache/Apache_2k.log](https://github.com/logpai/loghub/blob/374038faa4ca122dd7ca0730372c0b78f76f8597/Apache/Apache_2k.log) –
+  `c7efa3eb686e3a96bd2f8f4457b2a7887e9cf2f3649327f1b4e87af841363ce8`.
+- [Loghub HDFS/HDFS_2k.log](https://github.com/logpai/loghub/blob/374038faa4ca122dd7ca0730372c0b78f76f8597/HDFS/HDFS_2k.log) –
+  `7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035`.
+- [OpenTelemetry simple.log](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/339dd56bf8b9d07cfbaa7b203f403350f22bf823/receiver/filelogreceiver/testdata/simple.log) –
+  `1a9aed5d85568de91206077cca17973d613aaca50997a2fcafde78fd8977f985`.
+
+Loghub makes datasets available subject to its research/academic scope and
+attribution terms. Cite Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu and
+Michael R. Lyu, *Loghub: A Large Collection of System Log Datasets for
+AI-driven Log Analytics*, ISSRE 2023. The 108-byte OpenTelemetry input is an
+Apache-2.0 test fixture rather than a live service trace. The raw external
+inputs and their source notices are kept in the ignored local dataset
+directory. [Loghub](https://github.com/logpai/loghub) ·
+[Loghub terms](https://github.com/logpai/loghub/blob/master/LICENSE) ·
+[Paper](https://arxiv.org/abs/2008.06448) ·
+[OpenTelemetry license](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/339dd56bf8b9d07cfbaa7b203f403350f22bf823/LICENSE)
+
+### Why the Zstandard sizes are nonmonotone
+
+On the exact same synthetic JSONL sample, zstd:1 produced **2,392,922**
+bytes, zstd:3 **2,693,106**, and zstd:9 **2,364,655**. Zstandard levels map
+to different search and parsing strategies, match tables and window
+parameters, and defaults can depend on the input size. A higher level
+changes the shape of the sequences fed to the entropy encoder, so it
+optimizes for a general speed/ratio preference with no per-input monotonic
+size promise. The same byte-for-byte size pattern was reproduced in both
+modes. LogArchFit ranks the observed outcomes and makes no assumption that
+a higher level is smaller. [Zstandard manual](https://github.com/meta/zstd/blob/dev/programs/zstd.1.md) ·
+[Compression parameters](https://github.com/meta/zstd/blob/dev/doc/zstd_manual.html)
+
+Raw JSON/CSV are in the local `dist/0.1.0/benchmarks/` release evidence.
+Use `scripts/benchmark.sh` to reproduce the synthetic runs. For each
+attributed public sample, run
+`logarchfit benchmark SAMPLE --repeats 7 --warmups 1 --seed 2027`.
+The actual small excerpts support cross-checking archive sizes and
+restoration. They provide no server-scale throughput or retention evidence.
+
+## Historical 0.1.0rc1 measurements
 
 Run on 2027-01-01 UTC on Apple M1 Pro (10 logical CPUs, 16 GiB RAM),
 macOS arm64 (Darwin 25.6.0), CPython 3.13.15. Gzip used zlib 1.2.12,

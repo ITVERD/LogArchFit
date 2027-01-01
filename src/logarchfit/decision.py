@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any, TextIO
 
 from .codecs import BASELINE
@@ -75,7 +76,8 @@ def _dominates(left: dict[str, Any], right: dict[str, Any]) -> bool:
 def recommend(report: dict[str, Any], options: DecisionOptions = DecisionOptions()) -> dict[str, Any]:
     target = report["sample"]["observed_bytes"] if options.target_bytes is None else options.target_bytes
     options.validate(target)
-    scale = target / report["sample"]["input_bytes"]
+    sampled = report["sample"]["input_bytes"]
+    scale = target / sampled
     limits = options.limits()
     candidates = []
     for row in report["results"]:
@@ -89,7 +91,8 @@ def recommend(report: dict[str, Any], options: DecisionOptions = DecisionOptions
             for key in TIME_METRICS
         }
         projected["archive_bytes"] = {
-            quantile: math.ceil(value * scale) for quantile, value in stats["archive_bytes"].items()
+            quantile: math.ceil(Fraction(value) * target / sampled)
+            for quantile, value in stats["archive_bytes"].items()
         }
         values = {key: projected[key]["p95"] for key in projected}
         values["peak_rss_bytes"] = stats["peak_rss_bytes"]["max"]
@@ -125,7 +128,7 @@ def recommend(report: dict[str, Any], options: DecisionOptions = DecisionOptions
         "status": "fit" if frontier else "no-fit", "candidates": candidates,
         "assumptions": [
             "Time, CPU seconds and archive bytes scale linearly from observed trials.",
-            "The p95 is an empirical order statistic; the range measures repeat variation only.",
+            "The p95 is an empirical order statistic. The range measures repeat variation only.",
             "Peak RSS is the observed worker maximum for the sample size, with interpreter and buffers included.",
             "Storage is a steady state with constant daily input and the observed archive fraction.",
         ],

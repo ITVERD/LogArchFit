@@ -11,3 +11,7 @@
 !src/logarchfit/*.py
 !third_party_licenses/
 !third_party_licenses/*.txt
+!scripts/
+!scripts/assemble-runtime.sh
+!runtime_licenses/
+!runtime_licenses/*.txt

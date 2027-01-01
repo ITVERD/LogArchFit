@@ -2,7 +2,7 @@ ARG PYTHON_IMAGE=python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c
 FROM ${PYTHON_IMAGE} AS builder
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
-RUN apk add --no-cache build-base
+RUN apk upgrade --no-cache && apk add --no-cache build-base
 COPY requirements-container.txt .
 RUN python -m pip wheel --no-cache-dir --require-hashes --no-deps --wheel-dir /wheels \
     --no-binary=lz4 --only-binary=zstandard -r requirements-container.txt
@@ -12,15 +12,23 @@ COPY third_party_licenses/ third_party_licenses/
 ARG SOURCE_DATE_EPOCH=1798761600
 RUN python -m pip wheel --no-cache-dir --no-deps --wheel-dir /wheels .
 
-FROM ${PYTHON_IMAGE}
+FROM builder AS runtime-tree
+COPY scripts/assemble-runtime.sh /build/assemble-runtime.sh
+RUN sh /build/assemble-runtime.sh
+COPY runtime_licenses/ /runtime/usr/share/licenses/logarchfit-runtime/
+RUN --network=none python -m pip install --no-cache-dir --no-index --find-links=/wheels \
+    --root=/runtime --no-compile 'logarchfit[codecs]==0.1.0'
+
+FROM scratch
+ARG SOURCE_REVISION
 LABEL org.opencontainers.image.title="LogArchFit by ITVERD" \
       org.opencontainers.image.description="Local log archive benchmark and decision engine" \
-      org.opencontainers.image.licenses="Apache-2.0"
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
-RUN apk upgrade --no-cache
-RUN --network=none --mount=from=builder,source=/wheels,target=/wheels,readonly \
-    python -m pip install --no-cache-dir --no-index --find-links=/wheels 'logarchfit[codecs]==0.1.0rc1'
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.revision="${SOURCE_REVISION}"
+COPY --from=runtime-tree /runtime/ /
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER 65532:65532
 WORKDIR /data
-ENTRYPOINT ["logarchfit"]
+ENTRYPOINT ["/usr/local/bin/python3.13", "-B", "-m", "logarchfit"]
 CMD ["--help"]

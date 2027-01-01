@@ -12,10 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
         python: ['3.11', '3.12', '3.13', '3.14']
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,13 +23,13 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -r requirements-dev.txt -e '.[codecs]'
+      - run: python -m pip install -r requirements-dev.txt '.[codecs]'
       - run: python -m ruff check src scripts tests
       - run: python -m mypy src
       - run: python -m pytest --cov --cov-report=term-missing --cov-fail-under=90
       - run: python -m bandit -q -r src
 
-  candidate:
+  package:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
-      - run: python -m pip install -r requirements-dev.txt -e '.[codecs]'
+      - run: python -m pip install -r requirements-dev.txt '.[codecs]'
       - name: Audit repository history
         run: |
           docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" \
@@ -52,11 +52,9 @@ jobs:
           python -m pip_audit --no-deps --disable-pip -r requirements-codecs.txt -f cyclonedx-json -o dist/audit/pypi-codecs.cdx.json
           python -m pip_audit -f json -o dist/audit/pypi-development.json
       - name: Build, verify and install both Python artifacts
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
         run: scripts/package-check.sh
-      - name: Build and verify container
-        run: |
-          docker build --tag logarchfit:0.1.0rc1 .
-          scripts/container-smoke.sh
       - name: Validate review-only logrotate configurations
         run: |
           docker build -t logarchfit-policy-check:local - <<'DOCKER'
@@ -64,17 +62,49 @@ jobs:
           RUN apt-get update && apt-get install -y --no-install-recommends logrotate zstd && rm -rf /var/lib/apt/lists/*
           DOCKER
           scripts/policy-check.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: logarchfit-python-review
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
+            dist/SOURCE_COMMIT
+            dist/audit/
+          if-no-files-found: warn
+          retention-days: 7
+
+  containers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and verify container
+        env:
+          SOURCE_REVISION: ${{ github.sha }}
+        run: |
+          docker build --build-arg "SOURCE_REVISION=$SOURCE_REVISION" --tag logarchfit:0.1.0 .
+          scripts/container-smoke.sh
+          CONTAINER_MEMORY=96m CONTAINER_LINES=220000 CONTAINER_SAMPLE_BYTES=4194304 scripts/container-smoke.sh logarchfit:0.1.0 dist/container-smoke-96m.json
       - name: Generate and audit container SBOM
         run: scripts/audit-container.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
-          name: logarchfit-review
+          name: logarchfit-container-review-${{ matrix.arch }}
           path: |
-            dist/*.whl
-            dist/*.tar.gz
-            dist/SHA256SUMS
-            dist/container-smoke.json
+            dist/container-smoke*.json
             dist/audit/
           if-no-files-found: warn
           retention-days: 7

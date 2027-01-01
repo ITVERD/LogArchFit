@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0
+
+- Built a minimal Linux amd64 and arm64 application image from selected
+  CPython modules, codec bindings and explicitly installed Alpine libraries.
+- Added Linux architecture jobs, pipx installation smoke tests, stronger
+  file and resource tests, and an owner-gated PyPI Trusted Publishing workflow.
+- Fixed archive-size projection rounding for very large byte counts.
+- Added a synthetic demonstration, public-fixture comparison, release
+  provenance evidence and bilingual documentation updates.
+
 ## 0.1.0rc1
 
 - Adopted LogArchFit by ITVERD and the `logarchfit` CLI and distribution.
