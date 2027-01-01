@@ -1,7 +1,7 @@
 **
 !Dockerfile
 !pyproject.toml
-!requirements-codecs.txt
+!requirements-container.txt
 !README.md
 !LICENSE
 !NOTICE

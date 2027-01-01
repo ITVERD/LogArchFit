@@ -32,8 +32,7 @@ For zstandard 0.26.0, SHA-256
 In addition to the binding licenses, the runtime libraries retain BSD
 notices for native LZ4, native Zstandard and xxHash. The Python C API
 compatibility header carries 0BSD. The Linux and macOS distributions can
-link native libraries differently; the reports include versions from the
-actual loaded implementations.
+link native libraries differently. Reports identify the loaded implementations.
 
 Setuptools is a separately invoked MIT-licensed build backend.
 Testing, linting, auditing, rendering and CI dependencies are tooling.
@@ -46,9 +45,10 @@ GitHub Actions also run separately. The logrotate integration invokes GPL
 binaries only in a local test container and emits a configuration authored
 for the project.
 
-The Docker runtime includes the pinned Python official Debian base. To
+The Docker runtime uses a pinned Python Alpine base and applies available
+Alpine package updates during the build. To
 redistribute the image, retain package notices and review any corresponding
-source obligations for the exact Debian/CPython packages and platform distributed. Local SBOMs capture the built platform's detected packages. They
+source obligations for the exact Alpine/CPython packages and platform distributed. Local SBOMs capture the built platform's detected packages. They
 are evidence for review and may omit statically bundled native components.
 The project provides supplementary upstream notices and the identified native
 versions in this document and in benchmark results. A multi-architecture

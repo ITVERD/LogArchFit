@@ -5,19 +5,19 @@ while sampled. LogArchFit opens every path component relative to an open
 directory descriptor with `O_NOFOLLOW`. It checks inode, device, mode, size,
 mtime and ctime before and after reading, and reopens the supplied path to
 detect replacement. POSIX access control defines which data the process may
-read. The checks are best effort on mutable filesystems; use a rotated file or
+read. The checks are best effort on mutable filesystems. Use a rotated file or
 snapshot on local storage. POSIX read access may update atime.
 
 A file that fits the sample limit is read whole. Larger files use disjoint,
 evenly spaced byte windows spanning the file, with first and last windows at
 the ends when at least two are requested. Windows are concatenated verbatim,
 including any partial lines at their boundaries. Maximum input is 16 MiB
-across up to 16 windows; the default is 1 MiB across five.
+across up to 16 windows. The default is 1 MiB across five.
 
 Each profile and trial runs in a fresh, serial Python process. Warmups use
 separate processes and can warm system caches. Seeded shuffling interleaves
 profiles and the report records the executed order. Each trial restores its
-own output and compares lengths and SHA-256 digests in the worker; only
+own output and compares lengths and SHA-256 digests in the worker. Only
 metrics and verification status leave the worker. Measurements exclude imports,
 child startup, parent sampling, pipe transfer and checksum computation.
 
@@ -34,8 +34,7 @@ child startup, parent sampling, pipe transfer and checksum computation.
 Optional codecs use library-backed frame formats. The logrotate policy uses
 installed CLI compressors, whose version, buffers and flags can affect field
 performance. The worker process timeout
-and aggregate worker wall-time budget stop timed-out work; they start after
-sampling. OS/filesystem stalls during the initial read can outlive that
+and aggregate worker wall-time budget stop timed-out work after the initial sampling stage. OS/filesystem stalls during the initial read can outlive that
 budget. A failed trial disqualifies its profile. `--max-rss-mib` compares
 observed sample RSS, while container memory and external OS limits can cap
 resources. The file-I/O mode can write raw sampled bytes to anonymous
@@ -45,7 +44,7 @@ can still be paged to backing storage by the OS.
 
 ## Decision and uncertainty
 
-CPU and wall limits use projected empirical p95; archive size is ranked by
+CPU and wall limits use projected empirical p95. Archive size is ranked by
 projected p95 bytes, rounding up. Sample RSS uses maximum observed bytes and
 does not scale with target size. A profile must save storage. For feasible
 profiles the Pareto frontier uses archive bytes, phase wall and CPU seconds,

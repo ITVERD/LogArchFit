@@ -19,5 +19,18 @@ docker run --rm --network none \
 docker run --rm --network none \
     --mount "type=bind,src=$temporary,dst=/scan,readonly" "$syft" \
     scan docker-archive:/scan/image.tar -q -o cyclonedx-json > "$output/container.cdx.json"
-docker run --rm --mount "type=bind,src=$output,dst=/scan,readonly" "$grype" \
-    sbom:/scan/container.cdx.json -o json --fail-on high > "$output/container-vulnerabilities.json"
+if [ -n "${GRYPE_DB_ARCHIVE:-}" ]; then
+    # The caller supplies a trusted, checksum-verified Grype database snapshot.
+    mkdir -m 0777 "$temporary/cache"
+    cache_mount="type=bind,src=$temporary/cache,dst=/cache"
+    docker run --rm --network none \
+        --mount "$cache_mount" --env GRYPE_DB_CACHE_DIR=/cache \
+        --mount "type=bind,src=$GRYPE_DB_ARCHIVE,dst=/db.tar.zst,readonly" "$grype" db import /db.tar.zst
+    docker run --rm --network none \
+        --mount "$cache_mount" --env GRYPE_DB_CACHE_DIR=/cache --env GRYPE_DB_AUTO_UPDATE=false \
+        --mount "type=bind,src=$output,dst=/scan,readonly" "$grype" \
+        sbom:/scan/container.cdx.json -o json --fail-on high > "$output/container-vulnerabilities.json"
+else
+    docker run --rm --mount "type=bind,src=$output,dst=/scan,readonly" "$grype" \
+        sbom:/scan/container.cdx.json -o json --fail-on high > "$output/container-vulnerabilities.json"
+fi

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 set -eu
 export PIP_NO_CACHE_DIR=1
+export PIP_DISABLE_PIP_VERSION_CHECK=1
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798761600}
 python_cmd=${PYTHON_CMD:-python3}
 mkdir -p dist
