@@ -48,8 +48,10 @@ jobs:
           fi
           revision=$(git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}")
           version=${RELEASE_TAG#v}
-          package_version=$(git show "$revision:pyproject.toml" | python3 -c \
-            'import sys, tomllib; print(tomllib.loads(sys.stdin.read())["project"]["version"])')
+          git show "$revision:src/logarchfit/__init__.py" > "$RUNNER_TEMP/logarchfit-version.py"
+          package_version=$(python3 -c \
+            'import runpy, sys; print(runpy.run_path(sys.argv[1])["__version__"])' \
+            "$RUNNER_TEMP/logarchfit-version.py")
           test "$version" = "$package_version"
           printf 'version=%s\nrevision=%s\n' "$version" "$revision" >> "$GITHUB_OUTPUT"
 

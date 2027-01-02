@@ -80,9 +80,9 @@ docker pull ghcr.io/itverd/logarchfit:0.1.0
 docker run --rm --network none --read-only ghcr.io/itverd/logarchfit:0.1.0 --help
 ```
 
-Build from a checkout with Compose. The Linux amd64 and arm64 image uses a minimal Python runtime. Compose selects
-an unprivileged user, read-only mounts
-and root filesystem, a bounded temporary filesystem, and a disabled network.
+Compose builds the minimal Python image from a checkout and runs it with an
+unprivileged user, read-only mounts and root filesystem, bounded temporary
+storage, and a disabled network.
 
 ```sh
 docker compose build
