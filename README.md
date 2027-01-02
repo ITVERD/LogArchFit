@@ -10,8 +10,8 @@ a draft logrotate stanza for a selected gzip or Zstandard profile.
 
 ## Install from PyPI
 
-Once [0.1.0 is available on PyPI](https://pypi.org/project/logarchfit/0.1.0/),
-install it in a Python 3.11–3.14 virtual environment on Linux or macOS.
+Install [LogArchFit 0.1.0 from PyPI](https://pypi.org/project/logarchfit/0.1.0/)
+in a Python 3.11–3.14 virtual environment on Linux or macOS.
 The `codecs` extra adds Zstandard and LZ4.
 
 ```sh

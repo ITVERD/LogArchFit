@@ -10,8 +10,8 @@ LogArchFit измеряет, сколько места, времени, проц
 
 ## Установка из PyPI
 
-После появления [версии 0.1.0 на PyPI](https://pypi.org/project/logarchfit/0.1.0/)
-установите CLI в виртуальном окружении Python 3.11–3.14 на Linux или macOS.
+Установите [LogArchFit 0.1.0 из PyPI](https://pypi.org/project/logarchfit/0.1.0/)
+в виртуальном окружении Python 3.11–3.14 на Linux или macOS.
 Дополнение `codecs` добавляет Zstandard и LZ4.
 
 ```sh

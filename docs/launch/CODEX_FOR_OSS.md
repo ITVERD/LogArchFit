@@ -31,6 +31,7 @@ not been verified.
 ## Public evidence
 
 - [GitHub release v0.1.0 and distribution assets](https://github.com/ITVERD/LogArchFit/releases/tag/v0.1.0).
+- [LogArchFit 0.1.0 on PyPI](https://pypi.org/project/logarchfit/0.1.0/).
 - [Synthetic demo](https://github.com/ITVERD/LogArchFit/blob/v0.1.0/docs/DEMO.md) and [measured comparison](https://github.com/ITVERD/LogArchFit/blob/v0.1.0/docs/BENCHMARK_RESULTS.md).
 - [Release CI](https://github.com/ITVERD/LogArchFit/actions/runs/53192725631) and [release review](https://github.com/ITVERD/LogArchFit/blob/v0.1.0/docs/RELEASE_REVIEW.md).
 
