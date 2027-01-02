@@ -46,3 +46,25 @@ the same revision through the `SOURCE_REVISION` OCI build argument. Preserve
 the image ID, compressed archive SHA-256, native component inventory and OS
 package revision together. Evidence-only Git commits document results after
 the code build and are referenced separately in the release review.
+
+## Containers in GHCR
+
+The [container publishing workflow](../.github/workflows/publish-ghcr.yml)
+starts on new stable tags. To publish an existing tag, run it from `main`
+with the tag as input.
+
+```sh
+gh workflow run publish-ghcr.yml --repo ITVERD/LogArchFit --ref main -f tag=v0.1.0
+```
+
+The workflow checks out the release commit on native amd64 and arm64 runners.
+Both must pass application tests, smoke tests and the container security gate
+before the audited image archives can be published. SPDX and CycloneDX SBOMs
+are available as workflow artifacts. The publish job uses `GITHUB_TOKEN`.
+Versioned tags are stable releases. `latest` follows the newest stable Git tag.
+
+For the first publication, the package administrator may need to open
+[the package page](https://github.com/orgs/ITVERD/packages/container/package/logarchfit),
+select **Package settings → Danger Zone → Change visibility → Public**,
+and confirm. Then re-run the failed anonymous verification job. The job
+pulls both platform manifests and layers with an empty Docker credential store.

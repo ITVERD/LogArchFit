@@ -8,6 +8,22 @@ a draft logrotate stanza for a selected gzip or Zstandard profile.
 [Русский README](README.ru.md) · [Methodology](docs/METHODOLOGY.md) ·
 [Comparison](docs/COMPETITORS.md) · [Release review](docs/RELEASE_REVIEW.md)
 
+## Install from PyPI
+
+Once [0.1.0 is available on PyPI](https://pypi.org/project/logarchfit/0.1.0/),
+install it in a Python 3.11–3.14 virtual environment on Linux or macOS.
+The `codecs` extra adds Zstandard and LZ4.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'logarchfit[codecs]==0.1.0'
+logarchfit --help
+```
+
+The [GitHub release](https://github.com/ITVERD/LogArchFit/releases/tag/v0.1.0)
+also provides the wheel and its SHA-256 checksum.
+
 ## Run locally
 
 Use Python 3.11–3.14 on Linux or macOS with an unprivileged account. From a
@@ -55,7 +71,16 @@ retained), and `4` for no verified profile meeting the constraints.
 
 ## Container
 
-The Linux amd64 and arm64 image uses a minimal Python runtime. Compose selects
+The versioned [GHCR image](https://github.com/orgs/ITVERD/packages/container/package/logarchfit)
+contains Linux amd64 and arm64 variants. Once the package is public, Docker
+selects the host architecture automatically.
+
+```sh
+docker pull ghcr.io/itverd/logarchfit:0.1.0
+docker run --rm --network none --read-only ghcr.io/itverd/logarchfit:0.1.0 --help
+```
+
+Build from a checkout with Compose. The Linux amd64 and arm64 image uses a minimal Python runtime. Compose selects
 an unprivileged user, read-only mounts
 and root filesystem, a bounded temporary filesystem, and a disabled network.
 

@@ -8,6 +8,21 @@ LogArchFit измеряет, сколько места, времени, проц
 [English README](README.md) · [Методика](docs/METHODOLOGY.ru.md) ·
 [Сравнение](docs/COMPETITORS.md) · [Отчёт о готовности](docs/RELEASE_REVIEW.md)
 
+## Установка из PyPI
+
+После появления [версии 0.1.0 на PyPI](https://pypi.org/project/logarchfit/0.1.0/)
+установите CLI в виртуальном окружении Python 3.11–3.14 на Linux или macOS.
+Дополнение `codecs` добавляет Zstandard и LZ4.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'logarchfit[codecs]==0.1.0'
+logarchfit --help
+```
+
+Wheel и его контрольная сумма SHA-256 также доступны в [релизе на GitHub](https://github.com/ITVERD/LogArchFit/releases/tag/v0.1.0).
+
 ## Локальный запуск
 
 Нужны Python 3.11–3.14, Linux или macOS и обычная учётная запись.
@@ -53,6 +68,17 @@ logrotate и механизм переоткрытия файла приложе
 `4` – отсутствие подходящего профиля.
 
 ## Контейнер
+
+В [образе GHCR](https://github.com/orgs/ITVERD/packages/container/package/logarchfit)
+предусмотрены варианты для Linux amd64 и arm64. После открытия пакета Docker
+автоматически выберет архитектуру хоста.
+
+```sh
+docker pull ghcr.io/itverd/logarchfit:0.1.0
+docker run --rm --network none --read-only ghcr.io/itverd/logarchfit:0.1.0 --help
+```
+
+Образ также можно собрать из исходников через Compose.
 
 ```sh
 docker compose build
